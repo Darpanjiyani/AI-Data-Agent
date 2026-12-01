@@ -14,6 +14,7 @@ Turn it on with `DEMO_MODE=1` (in the app's Secrets). Running locally without it
 | One shared chat history | Each browser session has its own chats; visitors never see each other's |
 | No limits | 15 questions per visit, 200 per day for everyone together, 500 characters per question (all adjustable) |
 | Ride questions as examples | Examples include the weather data, plus a note that the ride data is synthetic |
+| Short data description | An "About the data" section on the start page and in the sidebar: what the company and cities are, the date range, each table with its row count, how they connect, and what isn't in the data (weather included) |
 
 The app connects only as the read-only `agent_reader`. The demo's Secrets hold no writer or admin password, so it couldn't write to the database even if every other check failed.
 

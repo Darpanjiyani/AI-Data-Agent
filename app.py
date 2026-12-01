@@ -26,7 +26,7 @@ try:
 except Exception:   # no secrets configured (running locally)
     pass
 
-from utils import chat_store, demo  # noqa: E402
+from utils import about_data, chat_store, demo  # noqa: E402
 from utils.charts import build_chart, plan_chart, pretty, to_dataframe  # noqa: E402
 
 # The agent keeps its memory of each chat in the same file as the saved chats, so a chat
@@ -249,6 +249,12 @@ def render_reply(reply, key: str) -> None:
     st.caption(f"{reply.seconds:.1f} s · {tokens:,} tokens{cached}")
 
 
+def render_about_data(weather: bool) -> None:
+    """What each table holds and how they connect (the numbers are checked by evals/check_about_data.py)."""
+    st.markdown(about_data.table_markdown(weather))
+    st.markdown(about_data.how_it_connects(weather))
+
+
 # ------------------------------------------------------------------ chats
 
 # Run locally, every chat belongs to "local". In the public demo each browser session gets its
@@ -336,6 +342,10 @@ with st.sidebar:
             "- Requests to change data are refused, not run"
             + ("\n- In this demo, fetching and loading data is switched off" if DEMO else "")
         )
+    if not NYC:   # the same details as on the start page, reachable during a chat
+        with st.expander("About the data", icon=":material/dataset:"):
+            st.markdown(about_data.summary(weather=DEMO))
+            render_about_data(weather=DEMO)
     if st.session_state.chat_id is not None and st.session_state.awaiting is None:
         if st.button("Delete this chat", icon=":material/delete:", width="stretch"):
             chat_id = st.session_state.chat_id
@@ -371,6 +381,10 @@ if not history and st.session_state.awaiting is None:
             "8 cities. You'll see the answer, a chart when one fits, the data and the exact SQL that was run. "
             "Follow-ups work too: try \"And in 2026?\" after a question."
         )
+        st.markdown("##### About the data")
+        st.markdown(about_data.summary(weather=True))
+        with st.expander("What each table holds", icon=":material/dataset:"):
+            render_about_data(weather=True)
         st.caption("The ride data is synthetic, made up for this project; the weather is real, from Open-Meteo. "
                    "This public demo can only read data.")
     elif NYC:
@@ -386,6 +400,10 @@ if not history and st.session_state.awaiting is None:
             "answer, a chart when one fits, the data and the exact SQL that was run. "
             "Follow-ups work too: try \"And in 2026?\" after a question."
         )
+        st.markdown("##### About the data")
+        st.markdown(about_data.summary(weather=False))
+        with st.expander("What each table holds", icon=":material/dataset:"):
+            render_about_data(weather=False)
     st.caption("Try one of these")
     columns = st.columns(2)
     for number, example in enumerate(DEMO_EXAMPLES if DEMO else NYC_EXAMPLES if NYC else EXAMPLES):
