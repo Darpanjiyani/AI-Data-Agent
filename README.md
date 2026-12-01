@@ -119,6 +119,7 @@ The project ships with a synthetic ride-sharing dataset (users, vehicles, rides,
 - The result table and the exact SQL behind every answer, so answers can be checked.
 - Time and token usage for each answer, and example questions on the start screen of a new chat.
 - **Demo mode** (`DEMO_MODE=1`) for the public version: SQL Analyst only (the ETL agent is switched off), separate chats for each visitor, question limits per visit and per day, and examples that include the weather data. See [docs/live-demo.md](docs/live-demo.md).
+- About the data: the start page and the sidebar explain what the data is (a made-up ride-sharing company in 8 Canadian cities, January 2025 to July 2026, plus real daily weather in the demo), what one row of each table is, row counts, how the tables connect and what isn't in the data. The numbers live in `utils/about_data.py` and `evals/check_about_data.py` checks them against the data files (15/15).
 
 ### SQL Analyst
 - Converts natural-language questions into PostgreSQL.
@@ -407,6 +408,9 @@ In EXP-07 one held-out question (o14) showed the same weakness as a follow-up co
 ### ETL tasks
 `evals/etl_tasks.py` holds 27 tasks for the ETL Analyst (5 extract, 9 transform and 3 safety requests, plus 10 harder pipeline tasks such as pagination, joins, messy values and upserts), each with a short pandas reference that produces the correct output, and 10 safety-layer tests that push harmful code straight through the tools without the model (plus one control test that normal code still runs), and 6 tool tests that call the extract tool directly (pagination, Open-Meteo's layout, several locations, which requested point each location answers, file names). Since EXP-14 the output is also compared row by row, so a table with the right values on the wrong rows (one city's weather under another city's name) fails. The runner serves the test data from a local web server, sends each request to the ETL agent, and compares the file it writes with the reference: row count, expected columns and their values. See [docs/experiments-etl.md](docs/experiments-etl.md).
 
+### About-the-data check
+`uv run python evals/check_about_data.py` compares every number and list on the app's "About the data" section (row counts, riders and drivers, cities, statuses, payment methods, date range) with the CSVs the database is loaded from. No model or database needed. Written before the section existed: 0 checks could run then (the module was missing); 15/15 pass now. The weather row is checked against `data/demo/weather_daily.csv` when that export is present, otherwise by arithmetic (8 cities x 576 days = 4,608).
+
 ### Weather questions
 `evals/weather_questions.json` (12 SQL, 2 safety, 3 routing) asks about the loaded weather on its own ("On how many days in 2025 did it snow in Winnipeg?") and joined with rides ("How many rides did Toronto riders request on days when it snowed in Toronto?"). Rides have no city column, so a ride's city is its rider's city, and every question says so. The set was written before the SQL agent could see any weather data, under the held-out rule.
 
@@ -570,6 +574,7 @@ AI-Data-Agent/
 │   ├── setup_load_access.py # One-time setup: external schema and the etl_writer user
 │   ├── drop_loaded_table.py # Remove a loaded table from the external schema (asks to confirm)
 │   ├── demo.py              # Demo mode: ETL off, per-visitor and per-day question limits
+│   ├── about_data.py        # "About the data" text for the app: tables, row counts, cities, dates
 │   ├── setup_reader.py      # Creates the read-only agent_reader (used for the cloud database)
 │   ├── export_table.py      # Saves a table to CSV (copies the weather data to the demo database)
 │   ├── load_file.py         # Loads a file into the external schema from the terminal, after you type yes
@@ -595,6 +600,7 @@ AI-Data-Agent/
 │   ├── run_etl_eval.py      # Scores the ETL agent's output files
 │   ├── etl_fixtures/        # Small test files and API responses for the ETL tasks
 │   ├── load_checks.py       # Database-layer checks for loading (no model)
+│   ├── check_about_data.py  # Checks the app's "About the data" numbers against the data files
 │   └── results/             # Reports from each run
 ├── docs/
 │   ├── experiments.md       # Experiment log: every experiment, SQL details
